@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Plano Cartesiano con Vectores</title>
+
+<style>
+body{
+    margin:0;
+    overflow:hidden;
+    background:#111;
+    color:white;
+    font-family:Arial;
+}
+
+#plano{
+    position:relative;
+    width:100vw;
+    height:100vh;
+}
+
+#ejeX, #ejeY{
+    position:absolute;
+    background:white;
+}
+
+#ejeX{
+    top:50%;
+    width:100%;
+    height:2px;
+}
+
+#ejeY{
+    left:50%;
+    height:100%;
+    width:2px;
+}
+
+#punto{
+    position:absolute;
+    width:15px;
+    height:15px;
+    background:red;
+    border-radius:50%;
+}
+
+#info{
+    position:absolute;
+    top:10px;
+    left:10px;
+}
+
+#panel{
+    position:absolute;
+    bottom:20px;
+    left:20px;
+    background:#222;
+    padding:10px;
+    border-radius:8px;
+}
+
+input{
+    width:60px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="plano">
+    <div id="ejeX"></div>
+    <div id="ejeY"></div>
+    <div id="punto"></div>
+    <div id="info"></div>
+
+    <div id="panel">
+        Vector:
+        X <input id="vx" type="number">
+        Y <input id="vy" type="number">
+        <button onclick="sumarVector()">Aplicar</button>
+    </div>
+</div>
+
+<script>
+
+let punto = document.getElementById("punto");
+let info = document.getElementById("info");
+
+let centroX = window.innerWidth / 2;
+let centroY = window.innerHeight / 2;
+
+let x = 0;
+let y = 0;
+
+let velocidad = 5;
+let teclas = {};
+let vectores = 0;
+
+document.addEventListener("keydown", e => teclas[e.key] = true);
+document.addEventListener("keyup", e => teclas[e.key] = false);
+
+function sumarVector(){
+
+    let vx = parseFloat(document.getElementById("vx").value) || 0;
+    let vy = parseFloat(document.getElementById("vy").value) || 0;
+
+    let nuevoX = x + vx;
+    let nuevoY = y + vy;
+
+    if(nuevoX > centroX-8) nuevoX = centroX-8;
+    if(nuevoX < -centroX+8) nuevoX = -centroX+8;
+
+    if(nuevoY > centroY-8) nuevoY = centroY-8;
+    if(nuevoY < -centroY+8) nuevoY = -centroY+8;
+
+    x = nuevoX;
+    y = nuevoY;
+
+    document.getElementById("vx").value = "";
+    document.getElementById("vy").value = "";
+}
+
+function mover(){
+
+    let movio = false;
+
+    if(teclas["ArrowRight"] && x < centroX-8){
+        x += velocidad;
+        movio = true;
+    }
+
+    if(teclas["ArrowLeft"] && x > -centroX+8){
+        x -= velocidad;
+        movio = true;
+    }
+
+    if(teclas["ArrowUp"] && y < centroY-8){
+        y += velocidad;
+        movio = true;
+    }
+
+    if(teclas["ArrowDown"] && y > -centroY+8){
+        y -= velocidad;
+        movio = true;
+    }
+
+    if(movio){
+        vectores++;
+    } else {
+        vectores = 0;
+    }
+
+    punto.style.left = (centroX + x - 7) + "px";
+    punto.style.top = (centroY - y - 7) + "px";
+
+    info.innerHTML =
+        "Posición: (" + x + "," + y + ")" +
+        "<br>Vectores acumulados: " + vectores;
+
+    requestAnimationFrame(mover);
+}
+
+mover();
+
+</script>
+
+</body>
+</html>
